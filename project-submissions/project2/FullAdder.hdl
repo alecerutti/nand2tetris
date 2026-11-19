@@ -4,6 +4,17 @@
 // File name: projects/2/FullAdder.hdl
 /**
  * Computes the sum of three bits.
+ *
+ * @truth
+ * | a | b | c | sum | carry |
+ * | 0 | 0 | 0 |  0  |   0   |
+ * | 0 | 0 | 1 |  1  |   0   |
+ * | 0 | 1 | 0 |  1  |   0   |
+ * | 0 | 1 | 1 |  0  |   1   |
+ * | 1 | 0 | 0 |  1  |   0   |
+ * | 1 | 0 | 1 |  0  |   1   |
+ * | 1 | 1 | 0 |  0  |   1   |
+ * | 1 | 1 | 1 |  1  |   1   |
  */
 CHIP FullAdder {
     IN a, b, c;  // 1-bit inputs

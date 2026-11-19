@@ -1,3 +1,15 @@
+/**
+ * 16-way Or gate (custom helper chip):
+ * out = in[0] Or in[1] Or ... Or in[15]
+ *
+ * @truth
+ * |   in   | out |
+ * | 0x0000 |  0  |
+ * | 0x0001 |  1  |
+ * | 0x0100 |  1  |
+ * | 0x8000 |  1  |
+ * | 0xFFFF |  1  |
+ */
 CHIP CustomChipOr16Way {
     IN in[16];
     OUT out;

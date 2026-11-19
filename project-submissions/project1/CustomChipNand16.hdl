@@ -1,3 +1,17 @@
+/**
+ * 16-bit Nand gate (custom helper chip):
+ * for i = 0, ..., 15:
+ * out[i] = Nand(a[i], b[i])
+ *
+ * @truth
+ * |   a    |   b    |  out   |
+ * | 0x0000 | 0x0000 | 0xFFFF |
+ * | 0x0000 | 0xFFFF | 0xFFFF |
+ * | 0xFFFF | 0xFFFF | 0x0000 |
+ * | 0xAAAA | 0x5555 | 0xFFFF |
+ * | 0x3CC3 | 0x0FF0 | 0xF33F |
+ * | 0x1234 | 0x9876 | 0xEFCB |
+ */
 CHIP CustomChipNand16 {
 
     IN  a[16], b[16];

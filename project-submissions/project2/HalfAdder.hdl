@@ -4,6 +4,13 @@
 // File name: projects/2/HalfAdder.hdl
 /**
  * Computes the sum of two bits.
+ *
+ * @truth
+ * | a | b | sum | carry |
+ * | 0 | 0 |  0  |   0   |
+ * | 0 | 1 |  1  |   0   |
+ * | 1 | 0 |  1  |   0   |
+ * | 1 | 1 |  0  |   1   |
  */
 CHIP HalfAdder {
     IN a, b;    // 1-bit inputs

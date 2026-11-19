@@ -1,3 +1,14 @@
+/**
+ * Custom helper chip: out = 1 if in < 0 (i.e. in[15] == 1), 0 otherwise
+ *
+ * @truth
+ * |   in   | out |
+ * |      0 |  0  |
+ * |      1 |  0  |
+ * |     -1 |  1  |
+ * | 0x7FFF |  0  |
+ * | 0x8000 |  1  |
+ */
 CHIP CustomChipIsNegative16 {
     IN in[16];
     OUT out;

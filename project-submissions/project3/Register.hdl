@@ -6,6 +6,21 @@
  * If load is asserted, the register's value is set to in;
  * Otherwise, the register maintains its current value:
  * if (load(t)) out(t+1) = int(t), else out(t+1) = out(t)
+ *
+ * @sequence
+ * | time |   in   | load |  out   |
+ * | 0+   |      0 |  0   |      0 |
+ * | 1    |      0 |  0   |      0 |
+ * | 1+   | -32123 |  0   |      0 |
+ * | 2    | -32123 |  0   |      0 |
+ * | 2+   |  11111 |  1   |      0 |
+ * | 3    |  11111 |  1   |  11111 |
+ * | 3+   | -32123 |  0   |  11111 |
+ * | 4    | -32123 |  0   |  11111 |
+ * | 4+   | -32123 |  1   |  11111 |
+ * | 5    | -32123 |  1   | -32123 |
+ * | 5+   |      0 |  0   | -32123 |
+ * | 6    |      0 |  0   | -32123 |
  */
 CHIP Register {
     IN in[16], load;

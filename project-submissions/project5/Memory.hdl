@@ -18,6 +18,27 @@
  * map. Access to address 0x6000 results in accessing the keyboard 
  * memory map. The behavior in these addresses is described in the Screen
  * and Keyboard chip specifications given in the lectures and the book.
+ *
+ * @sequence
+ * | time |  in  | load | address |  out |
+ * | 0+   |   -1 |  1   |       0 |    0 |
+ * | 1    |   -1 |  1   |       0 |   -1 |
+ * | 1+   | 9999 |  0   |       0 |   -1 |
+ * | 2    | 9999 |  0   |       0 |   -1 |
+ * | 2+   | 1234 |  1   |   16383 |    0 |
+ * | 3    | 1234 |  1   |   16383 | 1234 |
+ * | 3+   | 4321 |  1   |   16384 |    0 |
+ * | 4    | 4321 |  1   |   16384 | 4321 |
+ * | 4+   | 5678 |  1   |   24575 |    0 |
+ * | 5    | 5678 |  1   |   24575 | 5678 |
+ * | 5+   |    0 |  0   |   24576 |    0 |
+ * | 6    |    0 |  0   |   24576 |    0 |
+ * | 6+   |    0 |  0   |       0 |   -1 |
+ * | 7    |    0 |  0   |       0 |   -1 |
+ * | 7+   |    0 |  0   |   16383 | 1234 |
+ * | 8    |    0 |  0   |   16383 | 1234 |
+ * | 8+   |    0 |  0   |   16384 | 4321 |
+ * | 9    |    0 |  0   |   16384 | 4321 |
 */
 CHIP Memory {
     IN in[16], load, address[15];

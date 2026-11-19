@@ -6,6 +6,27 @@
  * If load is asserted, the value of the register selected by
  * address is set to in; Otherwise, the value does not change.
  * The value of the selected register is emitted by out.
+ *
+ * @sequence
+ * | time |   in  | load | address |  out  |
+ * | 0+   |     0 |  0   |    0    |     0 |
+ * | 1    |     0 |  0   |    0    |     0 |
+ * | 1+   | 11111 |  1   |    0    |     0 |
+ * | 2    | 11111 |  1   |    0    | 11111 |
+ * | 2+   |  3333 |  1   |    13   |     0 |
+ * | 3    |  3333 |  1   |    13   |  3333 |
+ * | 3+   |  7777 |  1   |    63   |     0 |
+ * | 4    |  7777 |  1   |    63   |  7777 |
+ * | 4+   |  4444 |  1   |     5   |     0 |
+ * | 5    |  4444 |  1   |     5   |  4444 |
+ * | 5+   |    -1 |  0   |    13   |  3333 |
+ * | 6    |    -1 |  0   |    13   |  3333 |
+ * | 6+   |    -1 |  0   |    0    | 11111 |
+ * | 7    |    -1 |  0   |    0    | 11111 |
+ * | 7+   |    -1 |  0   |    63   |  7777 |
+ * | 8    |    -1 |  0   |    63   |  7777 |
+ * | 8+   |    -1 |  0   |     5   |  4444 |
+ * | 9    |    -1 |  0   |     5   |  4444 |
  */
 CHIP RAM64 {
     IN in[16], load, address[6];

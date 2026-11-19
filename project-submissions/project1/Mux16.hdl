@@ -6,6 +6,14 @@
  * 16-bit multiplexor: 
  * for i = 0, ..., 15:
  * if (sel = 0) out[i] = a[i], else out[i] = b[i]
+ *
+ * @truth
+ * |   a    |   b    | sel |  out   |
+ * | 0x0000 | 0x0000 |  0  | 0x0000 |
+ * | 0x1234 | 0x9876 |  0  | 0x1234 |
+ * | 0x1234 | 0x9876 |  1  | 0x9876 |
+ * | 0xAAAA | 0x5555 |  1  | 0x5555 |
+ * | 0xFFFF | 0x0000 |  1  | 0x0000 |
  */
 CHIP Mux16 {
     IN a[16], b[16], sel;
