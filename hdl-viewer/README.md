@@ -7,6 +7,10 @@ Viewer and tester for nand2tetris `.hdl` chips. Point it at a folder, it finds e
   implementation, plus the full computed table for small chips;
 - **schematic**: parts and wires, laid out automatically. You can drag the blocks around;
   **Auto** restores the automatic layout, which is also how every chip opens;
+- **chip block**: the chip itself drawn as the block other chips see when they use it as a part,
+  with its IN and OUT pins wired to it;
+- **memory map** (only for `Memory`): the address space as a proportional bar plus a table
+  with first/last address, size, selecting `address[14..13]` bits and symbol of RAM, Screen and Keyboard;
 - Nand gate and DFF counts, errors (unknown pins, width mismatches, unconnected wires,
   combinational loops…) and the source with the relevant lines highlighted.
 
@@ -72,6 +76,7 @@ so it can be used in a script too.
 | Truth tables and sequences | `src/hdl/tester.ts`, `src/hdl/doc.ts`, `src/hdl/values.ts` |
 | Schematic layout ([ELK](https://eclipse.dev/elk/), *layered* algorithm) | `src/ui/layout.ts` |
 | User interface ([React Flow](https://reactflow.dev)) | `src/ui/` |
+| Chip block and memory map | `src/ui/ChipBlock.tsx`, `src/ui/MemoryMap.tsx` |
 | Server: reading the files and live reload | `vite.config.ts`, `server/scan.ts` |
 | Windows launcher (`HDL-Viewer.exe`) | `launcher/` |
 

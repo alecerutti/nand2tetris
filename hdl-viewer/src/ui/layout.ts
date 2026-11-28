@@ -97,6 +97,30 @@ const ROOT_OPTIONS: LayoutOptions = {
   'elk.padding': '[top=24,left=24,bottom=24,right=24]',
 }
 
+/** Size of a chip block and position of its ports: shared by the parts in the schematic and the chip's own block. */
+export function blockGeometry(name: string, ins: PinDecl[], outs: PinDecl[], builtin: boolean, connected?: ReadonlySet<string>) {
+  const rows = Math.max(ins.length, outs.length, 1)
+  const height = HEAD_H + rows * ROW_H + 6
+  const longest = (list: PinDecl[]) => Math.max(0, ...list.map((p) => textW(pinLabel(p))))
+  const width = Math.round(Math.max(textW(name) + (builtin ? 74 : 28), longest(ins) + longest(outs) + 40, 72))
+  const views = (list: PinDecl[]): PortView[] => {
+    const offset = ((rows - list.length) * ROW_H) / 2
+    return list.map((p, i) => ({
+      name: p.name,
+      label: pinLabel(p),
+      y: HEAD_H + offset + i * ROW_H + ROW_H / 2,
+      connected: connected ? connected.has(p.name) : true,
+    }))
+  }
+  return { width, height, inputs: views(ins), outputs: views(outs) }
+}
+
+/** Size of a chip pin capsule (IN/OUT), as in the schematic. */
+export function pinGeometry(p: PinDecl) {
+  const label = pinLabel(p)
+  return { label, width: Math.max(44, Math.round(textW(label) + 28)), height: PIN_H }
+}
+
 const port = (node: string, handle: string) => `${node}::${handle}`
 const sidePort = (id: string, x: number, y: number, side: 'WEST' | 'EAST'): ElkPort => ({
   id,
@@ -136,8 +160,7 @@ export function buildGraph(an: Analysis): GraphModel {
   ] as const) {
     for (const p of list) {
       const id = `${dir}:${p.name}`
-      const label = pinLabel(p)
-      const width = Math.max(44, Math.round(textW(label) + 28))
+      const { label, width } = pinGeometry(p)
       addNode(
         id,
         { kind: 'pin', label, dir, width, height: PIN_H },
@@ -158,22 +181,8 @@ export function buildGraph(an: Analysis): GraphModel {
       outs = []
     }
     const connected = new Set(part.decl.connections.map((c) => c.pin.name))
-    const rows = Math.max(ins.length, outs.length, 1)
-    const height = HEAD_H + rows * ROW_H + 6
-    const longest = (list: PinDecl[]) => Math.max(0, ...list.map((p) => textW(pinLabel(p))))
     const builtin = part.target?.kind === 'builtin'
-    const width = Math.round(Math.max(textW(part.decl.name) + (builtin ? 74 : 28), longest(ins) + longest(outs) + 40, 72))
-    const views = (list: PinDecl[]): PortView[] => {
-      const offset = ((rows - list.length) * ROW_H) / 2
-      return list.map((p, i) => ({
-        name: p.name,
-        label: pinLabel(p),
-        y: HEAD_H + offset + i * ROW_H + ROW_H / 2,
-        connected: connected.has(p.name),
-      }))
-    }
-    const inViews = views(ins)
-    const outViews = views(outs)
+    const { width, height, inputs: inViews, outputs: outViews } = blockGeometry(part.decl.name, ins, outs, builtin, connected)
     addNode(
       id,
       { kind: 'part', name: part.decl.name, inputs: inViews, outputs: outViews, width, height, openPath: part.openPath, builtin, missing },

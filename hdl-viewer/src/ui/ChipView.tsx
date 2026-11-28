@@ -1,6 +1,8 @@
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { ChipEntry, Library } from '../hdl/library'
 import { pinLabel, type Diagnostic, type PinDecl } from '../hdl/types'
+import { ChipBlock } from './ChipBlock'
+import { MemoryMap } from './MemoryMap'
 import { getReport } from './reports'
 import { Schematic } from './Schematic'
 import { SourcePanel } from './SourcePanel'
@@ -24,6 +26,8 @@ export function ChipView({ lib, entry, onOpen }: Props) {
   const [source, setSource] = useState<{ line?: number } | null>(null)
   const [truthOpen, setTruthOpen] = useStoredState('hdlviz:truthOpen', true)
   const [truthHeight, setTruthHeight] = useStoredState('hdlviz:truthHeight', 260)
+  const [blockOpen, setBlockOpen] = useStoredState('hdlviz:blockOpen', true)
+  const [memOpen, setMemOpen] = useStoredState('hdlviz:memmapOpen', true)
   const [descOpen, setDescOpen] = useState(false)
   const chip = entry.decl
   const doc = entry.doc
@@ -107,6 +111,32 @@ export function ChipView({ lib, entry, onOpen }: Props) {
           </ul>
         )}
       </header>
+
+      {chip && (
+        <section className="block-section">
+          <button className="section-head" onClick={() => setBlockOpen(!blockOpen)}>
+            <span className="chev">{blockOpen ? '▾' : '▸'}</span> Chip <span className="section-sub">the block other chips use as a part</span>
+          </button>
+          {blockOpen && (
+            <div className="block-body">
+              <ChipBlock chip={chip} />
+            </div>
+          )}
+        </section>
+      )}
+
+      {chip?.name === 'Memory' && (
+        <section className="block-section">
+          <button className="section-head" onClick={() => setMemOpen(!memOpen)}>
+            <span className="chev">{memOpen ? '▾' : '▸'}</span> Memory map <span className="section-sub">address[15]: 0x0000 – 0x7FFF</span>
+          </button>
+          {memOpen && (
+            <div className="block-body">
+              <MemoryMap />
+            </div>
+          )}
+        </section>
+      )}
 
       <section className={`truth ${truthOpen ? 'open' : ''}`}>
         <button className="section-head" onClick={() => setTruthOpen(!truthOpen)}>

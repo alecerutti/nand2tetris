@@ -762,3 +762,167 @@ code {
   box-shadow: inset 3px 0 0 var(--accent);
   background: var(--accent-soft);
 }
+
+/* ---------- chip block and memory map ---------- */
+.block-section {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.block-body {
+  padding: 4px 20px 14px;
+  overflow: auto;
+  max-height: 40vh;
+}
+.chip-block {
+  position: relative;
+  flex: none;
+}
+.chip-block-wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.chip-block-wires .wire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.5;
+}
+.chip-block-wires .wire.bus {
+  stroke: var(--bus);
+  stroke-width: 3;
+}
+.block-handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--part-border);
+  transform: translate(-50%, -50%);
+}
+.block-handle.in {
+  left: 0;
+}
+.block-handle.out {
+  left: 100%;
+}
+
+.memmap {
+  --mm-ram: var(--accent-soft);
+  --mm-ram-b: var(--accent);
+  --mm-screen: var(--ok-soft);
+  --mm-screen-b: var(--ok);
+  --mm-kbd: var(--warn-soft);
+  --mm-kbd-b: var(--warn);
+  --mm-unused-b: var(--border);
+  max-width: 1100px;
+  font-size: 13px;
+}
+.memmap-bar {
+  display: flex;
+  gap: 3px;
+  min-width: 640px;
+}
+.memmap-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1.5px solid;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.memmap-seg.ram {
+  background: var(--mm-ram);
+  border-color: var(--mm-ram-b);
+}
+.memmap-seg.screen {
+  background: var(--mm-screen);
+  border-color: var(--mm-screen-b);
+}
+.memmap-seg.kbd {
+  background: var(--mm-kbd);
+  border-color: var(--mm-kbd-b);
+}
+.memmap-seg.unused {
+  border-style: dashed;
+  border-color: var(--mm-unused-b);
+  color: var(--muted);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--panel-2) 6px 12px);
+}
+.memmap-name {
+  font-weight: 700;
+}
+.memmap-part {
+  font-weight: 400;
+  color: var(--muted);
+}
+.memmap-range {
+  font-family: var(--mono);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.memmap-dec,
+.memmap-size {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.memmap-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 640px;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.memmap-scale .muted {
+  font-family: var(--sans);
+}
+.memmap-table {
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.memmap-table th,
+.memmap-table td {
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.memmap-table td:last-child {
+  white-space: normal;
+}
+.memmap-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.memmap-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1.5px solid;
+}
+.memmap-swatch.ram {
+  background: var(--mm-ram);
+  border-color: var(--mm-ram-b);
+}
+.memmap-swatch.screen {
+  background: var(--mm-screen);
+  border-color: var(--mm-screen-b);
+}
+.memmap-swatch.kbd {
+  background: var(--mm-kbd);
+  border-color: var(--mm-kbd-b);
+}
+.memmap-swatch.unused {
+  border-style: dashed;
+  border-color: var(--mm-unused-b);
+}
