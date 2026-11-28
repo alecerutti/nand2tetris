@@ -65,27 +65,24 @@ CHIP ALU {
         ng;      // if (out < 0)  equals 1, else 0
 
     PARTS:
-    Not16(in=x , out=xNot );
-    Not16(in=y , out=yNot );
+    Mux16(a=x, b=false, sel=zx, out=x_or_zero);
+    Mux16(a=y, b=false, sel=zy, out=y_or_zero);
+    
+    Not16(in=x_or_zero , out=not_x_or_zero );
+    Not16(in=y_or_zero , out=not_y_or_zero );
+    Mux16(a=x_or_zero, b=not_x_or_zero, sel=nx, out=f_input_x);
+    Mux16(a=y_or_zero, b=not_y_or_zero, sel=ny, out=f_input_y);
+    
+    And16(a=f_input_x , b=f_input_y , out=f_and );
+    Add16(a = f_input_x , b =f_input_y , out = f_sum);
+    Mux16(a=f_and, b=f_sum, sel=f, out=fout);
 
-    Mux4Way16(a=x , b=xNot , c=false , d=true , sel[0] = nx, sel[1] = zx , out=out1 );
-    Mux4Way16(a=y , b=yNot , c=false , d=true , sel[0] = ny, sel[1] = zy , out=out2 );
-
-    And16(a=out1 , b=out2 , out=out3 );
-    Add16(a = out1 , b =out2 , out = out4);
-
-    Mux16(a=out3 , b=out4 , sel=f , out=out5 );
-
-    Not16(in=out5 , out=out5Not );
-    Mux16(a=out5 , b=out5Not , sel=no , out=outTemp );
-
-    // out
-    Or16(a=false , b=outTemp , out=out );
-
-    // negative
-    CustomChipIsNegative16(in=outTemp, out=ng);
-
-    // zero
-    CustomChipOr16Way(in=outTemp, out=nonZero);
-    Not(in=nonZero , out=zr );
+    Not16(in=fout , out=not_fout);
+    
+    // Outputs
+    Mux16(a=fout , b=not_fout , sel=no , out=out, out[15]=ng, out[0..7]=low, out[8..15]=high );
+    Or8Way(in=low,  out=orLow);
+    Or8Way(in=high, out=orHigh);
+    Or(a=orLow, b=orHigh, out=nonZero);
+    Not(in=nonZero, out=zr);
 }
