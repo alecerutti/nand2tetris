@@ -23,7 +23,6 @@
   --pin-out-border: #2f9a55;
   --const-bg: #fff3cd;
   --wire: #59636e;
-  --bus: #2f6feb;
   --label-bg: rgba(245, 246, 248, 0.92);
   --mono: ui-monospace, 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -56,7 +55,6 @@
     --pin-out-border: #46b46b;
     --const-bg: #3b3218;
     --wire: #9aa4b1;
-    --bus: #6ea2ff;
     --label-bg: rgba(20, 23, 28, 0.9);
     color-scheme: dark;
   }
@@ -553,6 +551,13 @@ code {
   --xy-controls-button-color: var(--text);
   --xy-controls-button-border-color: var(--border);
 }
+/* Full screen: the canvas alone, with the page background (the browser default would be black). */
+.react-flow:fullscreen {
+  background: var(--bg);
+}
+.react-flow__controls-button svg.fs-icon {
+  fill: none;
+}
 .schema-toolbar {
   display: flex;
   align-items: center;
@@ -685,8 +690,8 @@ code {
   stroke: var(--wire);
   stroke-width: 1.5;
 }
+/* Every wire is grey; buses (more than 1 bit) are thicker. Only the wire under the mouse turns blue. */
 .react-flow__edge-path.wire.bus {
-  stroke: var(--bus);
   stroke-width: 3;
 }
 .react-flow__edge.selected .react-flow__edge-path.wire,
@@ -797,7 +802,6 @@ code {
   stroke-width: 1.5;
 }
 .chip-block-wires .wire.bus {
-  stroke: var(--bus);
   stroke-width: 3;
 }
 .block-handle {

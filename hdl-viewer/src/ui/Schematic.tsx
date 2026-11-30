@@ -1,6 +1,7 @@
 import {
   applyNodeChanges,
   Background,
+  ControlButton,
   Controls,
   MiniMap,
   NodeChange,
@@ -9,7 +10,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Analysis } from '../hdl/library'
 import { buildGraph, GraphEdge, GraphNode, LayoutResult, Point, runLayout } from './layout'
 import { ConstNode, PartNode, PinNode, WireEdge } from './nodes'
@@ -47,6 +48,8 @@ function SchematicInner({ analysis, onOpen }: Props) {
   /** Blocks moved by hand away from the automatic layout. */
   const [moved, setMoved] = useState<ReadonlySet<string>>(new Set())
   const rf = useReactFlow()
+  const frame = useRef<HTMLDivElement>(null)
+  const fullscreen = useFullscreen(frame, () => rf.fitView(FIT_OPTIONS))
   /** Changes on every new layout: React Flow is remounted and frames everything with its fitView. */
   const [layoutVersion, setLayoutVersion] = useState(0)
 
@@ -130,6 +133,7 @@ function SchematicInner({ analysis, onOpen }: Props) {
 
   return (
     <ReactFlow<GraphNode, GraphEdge>
+      ref={frame}
       key={layoutVersion}
       fitView
       fitViewOptions={FIT_OPTIONS}
@@ -148,7 +152,17 @@ function SchematicInner({ analysis, onOpen }: Props) {
       proOptions={{ hideAttribution: true }}
     >
       <Background gap={20} size={1} />
-      <Controls showInteractive={false} />
+      <Controls showInteractive={false}>
+        {fullscreen.supported && (
+          <ControlButton
+            onClick={fullscreen.toggle}
+            title={fullscreen.active ? 'Exit full screen (Esc)' : 'Full screen'}
+            aria-label={fullscreen.active ? 'Exit full screen' : 'Full screen'}
+          >
+            <FullscreenIcon exit={fullscreen.active} />
+          </ControlButton>
+        )}
+      </Controls>
       <MiniMap pannable zoomable nodeStrokeWidth={2} />
       <Panel position="top-left" className="schema-toolbar">
         <button className={`auto-btn ${moved.size ? 'dirty' : ''}`} onClick={auto} title="Automatically reposition all blocks">
@@ -161,5 +175,41 @@ function SchematicInner({ analysis, onOpen }: Props) {
         </span>
       </Panel>
     </ReactFlow>
+  )
+}
+
+/** Shows the schematic alone on the whole screen (browser Fullscreen API); Esc or the button again exits. */
+function useFullscreen(target: RefObject<HTMLElement | null>, onChange: () => void) {
+  const [active, setActive] = useState(false)
+  const changed = useRef(onChange)
+  changed.current = onChange
+
+  useEffect(() => {
+    const update = () => {
+      setActive(!!target.current && document.fullscreenElement === target.current)
+      // The canvas changed size: frame the whole schematic again once the browser has resized it.
+      requestAnimationFrame(() => changed.current())
+    }
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [target])
+
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else target.current?.requestFullscreen().catch(() => {})
+  }, [target])
+
+  return { active, toggle, supported: document.fullscreenEnabled }
+}
+
+function FullscreenIcon({ exit }: { exit: boolean }) {
+  // Two diagonal arrows, pointing outwards (enter) or inwards (exit): unlike "fit view", which shows four corners.
+  const d = exit
+    ? 'M14 7H9V2 M9 7l5-5 M2 9h5v5 M7 9l-5 5'
+    : 'M9 2h5v5 M14 2L9 7 M7 14H2V9 M2 14l5-5'
+  return (
+    <svg className="fs-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
   )
 }

@@ -56,6 +56,7 @@ variable to choose the folder.
 - **Markdown pages**: rendered with [marked](https://marked.js.org) (GitHub-style tables included).
   Relative links to other `.md` or `.hdl` files open inside the viewer; **Markdown** shows the raw text.
 - **Schematic**: drag the blocks, scroll to zoom and drag the background to pan.
+  The buttons at the bottom left zoom, fit the whole schematic and show it full screen (Esc exits).
   Double-click a block to open that chip. The browser's Back button works.
   Positions moved by hand are remembered per chip until you press **Auto**
   or change the chip's parts.
