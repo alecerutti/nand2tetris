@@ -3,12 +3,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { scanHdl } from './server/scan'
+import { scanDocs, scanHdl, WATCHED_EXTS } from './server/scan'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const hdlRoot = path.resolve(process.env.HDL_ROOT || path.join(here, '..', 'project-submissions'))
 
-/** Serves the .hdl files on /api/files and notifies the browser when they change. */
+/** Serves the .hdl and .md files on /api/files and notifies the browser when they change. */
 function hdlSource(): Plugin {
   return {
     name: 'hdl-source',
@@ -18,7 +18,7 @@ function hdlSource(): Plugin {
         try {
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
           res.setHeader('Cache-Control', 'no-store')
-          res.end(JSON.stringify({ root: hdlRoot, files: scanHdl(hdlRoot) }))
+          res.end(JSON.stringify({ root: hdlRoot, files: scanHdl(hdlRoot), docs: scanDocs(hdlRoot) }))
         } catch (e) {
           res.statusCode = 500
           res.end(String(e))
@@ -34,7 +34,7 @@ function hdlSource(): Plugin {
       let timer: ReturnType<typeof setTimeout> | undefined
       try {
         const watcher = fs.watch(hdlRoot, { recursive: true }, (_event, file) => {
-          if (file && !String(file).toLowerCase().endsWith('.hdl')) return
+          if (file && !WATCHED_EXTS.includes(path.extname(String(file)).toLowerCase())) return
           clearTimeout(timer)
           timer = setTimeout(() => server.ws.send({ type: 'custom', event: 'hdl-changed' }), 150)
         })

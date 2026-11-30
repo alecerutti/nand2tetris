@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ChipEntry, Library } from '../hdl/library'
 import type { ChipReport } from '../hdl/tester'
+import type { DocEntry } from './docs'
 import { StatusIcon } from './status'
 import { useStoredState } from './storage'
 
@@ -9,42 +10,50 @@ interface TreeNode {
   path: string
   dirs: Map<string, TreeNode>
   files: ChipEntry[]
+  docs: DocEntry[]
 }
 
-function buildTree(entries: ChipEntry[]): TreeNode {
-  const root: TreeNode = { name: '', path: '', dirs: new Map(), files: [] }
-  for (const e of entries) {
+function buildTree(entries: ChipEntry[], docs: DocEntry[]): TreeNode {
+  const root: TreeNode = { name: '', path: '', dirs: new Map(), files: [], docs: [] }
+  const folder = (dir: string) => {
     let node = root
-    for (const part of e.dir ? e.dir.split('/') : []) {
+    for (const part of dir ? dir.split('/') : []) {
       let child = node.dirs.get(part)
       if (!child) {
-        child = { name: part, path: node.path ? `${node.path}/${part}` : part, dirs: new Map(), files: [] }
+        child = { name: part, path: node.path ? `${node.path}/${part}` : part, dirs: new Map(), files: [], docs: [] }
         node.dirs.set(part, child)
       }
       node = child
     }
-    node.files.push(e)
+    return node
   }
+  for (const e of entries) folder(e.dir).files.push(e)
+  for (const d of docs) folder(d.dir).docs.push(d)
   return root
 }
 
-const countFiles = (n: TreeNode): number => n.files.length + [...n.dirs.values()].reduce((s, d) => s + countFiles(d), 0)
+const countFiles = (n: TreeNode): number => n.files.length + n.docs.length + [...n.dirs.values()].reduce((s, d) => s + countFiles(d), 0)
 
 interface Props {
   root?: string
   lib: Library | null
+  docs: DocEntry[]
   reports: Map<string, ChipReport>
   selected?: string
   onOpen: (path: string) => void
 }
 
-export function Sidebar({ root, lib, reports, selected, onOpen }: Props) {
+export function Sidebar({ root, lib, docs, reports, selected, onOpen }: Props) {
   const [filter, setFilter] = useState('')
   const [collapsed, setCollapsed] = useStoredState<string[]>('hdlviz:collapsed', [])
   const tree = useMemo(() => {
     const q = filter.trim().toLowerCase()
-    return buildTree((lib?.entries ?? []).filter((e) => !q || e.path.toLowerCase().includes(q)))
-  }, [lib, filter])
+    const match = (path: string, extra = '') => !q || path.toLowerCase().includes(q) || extra.toLowerCase().includes(q)
+    return buildTree(
+      (lib?.entries ?? []).filter((e) => match(e.path)),
+      docs.filter((d) => match(d.path, d.title)),
+    )
+  }, [lib, docs, filter])
   const toggle = (path: string) => setCollapsed((c) => (c.includes(path) ? c.filter((p) => p !== path) : [...c, path]))
 
   const failing = [...reports.values()].filter((r) => r.status === 'fail' || r.status === 'error').length
@@ -67,6 +76,18 @@ export function Sidebar({ root, lib, reports, selected, onOpen }: Props) {
             </div>
           )
         })}
+      {node.docs.map((d) => (
+        <button
+          key={d.path}
+          className={`tree-row file ${selected === d.path ? 'selected' : ''}`}
+          style={{ paddingLeft: 22 + depth * 14 }}
+          onClick={() => onOpen(d.path)}
+          title={d.path}
+        >
+          <span className="status doc">≡</span>
+          <span className="name">{d.title}</span>
+        </button>
+      ))}
       {node.files.map((e) => (
         <button
           key={e.path}
@@ -91,7 +112,7 @@ export function Sidebar({ root, lib, reports, selected, onOpen }: Props) {
         <div className="root" title={root}>
           {root ?? '…'}
         </div>
-        <input className="filter" placeholder="Filter chips…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className="filter" placeholder="Filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         {lib && (
           <div className="summary">
             {lib.entries.length} chips · <span className="ok">{passing} ok</span>
@@ -104,7 +125,7 @@ export function Sidebar({ root, lib, reports, selected, onOpen }: Props) {
           </div>
         )}
       </div>
-      <nav className="tree">{lib && (countFiles(tree) ? renderDir(tree, 0) : <div className="muted pad">No chips found.</div>)}</nav>
+      <nav className="tree">{lib && (countFiles(tree) ? renderDir(tree, 0) : <div className="muted pad">No chips or pages found.</div>)}</nav>
     </aside>
   )
 }

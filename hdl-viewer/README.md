@@ -14,6 +14,9 @@ Viewer and tester for nand2tetris `.hdl` chips. Point it at a folder, it finds e
 - Nand gate and DFF counts, errors (unknown pins, width mismatches, unconnected wires,
   combinational loops…) and the source with the relevant lines highlighted.
 
+It also shows the **Markdown (`.md`) files** of the folder as pages, e.g. the notes of a
+project without chips such as `project4/README.md` (Hack machine language).
+
 ## Start (Windows)
 
 Double-click **`HDL-Viewer.exe`**. Nothing to install by hand. The launcher:
@@ -37,7 +40,7 @@ The folder shown by default is `..\project-submissions`. You can also drop a fol
 `%LOCALAPPDATA%\HDL Viewer\settings.txt`, together with the server log.
 To keep the icon handy, right-click the exe → *Pin to Start*, or *Send to → Desktop*.
 
-When you save a `.hdl` file the page refreshes by itself.
+When you save a `.hdl` or `.md` file the page refreshes by itself.
 
 The exe is built from [`launcher/HdlViewer.cs`](launcher/HdlViewer.cs) with the C# compiler
 that comes with Windows. To rebuild it after changing the launcher, run `launcher\build.ps1`.
@@ -48,7 +51,10 @@ variable to choose the folder.
 
 ## Usage
 
-- **Tree on the left**: folders and chips, with each chip's test result. The "Filter" box searches the paths.
+- **Tree on the left**: folders and chips, with each chip's test result. Rows marked ≡ are `.md` pages,
+  listed by their first `#` heading. The "Filter" box searches the paths (and the page titles).
+- **Markdown pages**: rendered with [marked](https://marked.js.org) (GitHub-style tables included).
+  Relative links to other `.md` or `.hdl` files open inside the viewer; **Markdown** shows the raw text.
 - **Schematic**: drag the blocks, scroll to zoom and drag the background to pan.
   Double-click a block to open that chip. The browser's Back button works.
   Positions moved by hand are remembered per chip until you press **Auto**
@@ -77,6 +83,7 @@ so it can be used in a script too.
 | Schematic layout ([ELK](https://eclipse.dev/elk/), *layered* algorithm) | `src/ui/layout.ts` |
 | User interface ([React Flow](https://reactflow.dev)) | `src/ui/` |
 | Chip block and memory map | `src/ui/ChipBlock.tsx`, `src/ui/MemoryMap.tsx` |
+| Markdown pages | `src/ui/DocView.tsx`, `src/ui/docs.ts` |
 | Server: reading the files and live reload | `vite.config.ts`, `server/scan.ts` |
 | Windows launcher (`HDL-Viewer.exe`) | `launcher/` |
 
