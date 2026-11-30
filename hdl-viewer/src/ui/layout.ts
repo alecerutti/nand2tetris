@@ -61,6 +61,8 @@ export interface WireData extends Record<string, unknown> {
   labelPos?: Point
   /** false when an endpoint was moved by hand: a simple route is used instead. */
   useElk?: boolean
+  /** While the mouse is over a wire: 'on' for that wire, 'off' for the others. */
+  highlight?: 'on' | 'off'
 }
 
 export type GraphNode = Node<NodeData>

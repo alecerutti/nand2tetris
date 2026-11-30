@@ -694,14 +694,18 @@ code {
 .react-flow__edge-path.wire.bus {
   stroke-width: 3;
 }
+/* Mouse over a wire: it turns blue (and is drawn on top), the other wires fade. */
 .react-flow__edge.selected .react-flow__edge-path.wire,
-.react-flow__edge:hover .react-flow__edge-path.wire {
+.react-flow__edge.on .react-flow__edge-path.wire {
   stroke: var(--accent);
   stroke-width: 3;
 }
 .react-flow__edge.selected .react-flow__edge-path.wire.bus,
-.react-flow__edge:hover .react-flow__edge-path.wire.bus {
+.react-flow__edge.on .react-flow__edge-path.wire.bus {
   stroke-width: 4.5;
+}
+.react-flow__edge.off .react-flow__edge-path.wire {
+  opacity: 0.25;
 }
 .wire-label {
   position: absolute;
@@ -718,6 +722,10 @@ code {
 .wire-label.selected {
   color: var(--accent);
   font-weight: 700;
+  z-index: 1;
+}
+.wire-label.dim {
+  opacity: 0.35;
 }
 
 /* ---------- sorgente ---------- */

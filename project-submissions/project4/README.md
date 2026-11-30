@@ -12,9 +12,9 @@ Hack è un linguaggio macchina a **16 bit**. Ha **2 tipi** di istruzioni (A e C)
 
 I registri che usano:
 
-- **A**: registro indirizzi (o semplice valore);
-- **D**: registro dati;
-- **M**: la cella di RAM puntata da A, cioè `RAM[A]`.
+- **A**: registro nella CPU (usato per salvare un valore o un indirizzo);
+- **D**: registro nella CPU (usato per salvare dati);
+- **M**: registro nella RAM, all'indirizzo contenuto in A, cioè `RAM[A]`.
 
 ---
 

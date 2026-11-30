@@ -52,6 +52,8 @@ function SchematicInner({ analysis, onOpen }: Props) {
   const fullscreen = useFullscreen(frame, () => rf.fitView(FIT_OPTIONS))
   /** Changes on every new layout: React Flow is remounted and frames everything with its fitView. */
   const [layoutVersion, setLayoutVersion] = useState(0)
+  /** Wire under the mouse: drawn blue and on top, the others fade. */
+  const [hovered, setHovered] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -83,16 +85,22 @@ function SchematicInner({ analysis, onOpen }: Props) {
 
   const edges = useMemo<GraphEdge[]>(
     () =>
-      graph.edges.map((e) => ({
-        ...e,
-        data: {
-          ...e.data!,
-          route: layout?.routes[e.id],
-          labelPos: layout?.labels[e.id],
-          useElk: !!layout && !moved.has(e.source) && !moved.has(e.target),
-        },
-      })),
-    [graph, layout, moved],
+      graph.edges.map((e) => {
+        const highlight = hovered === null ? undefined : e.id === hovered ? 'on' : 'off'
+        return {
+          ...e,
+          zIndex: highlight === 'on' ? 1 : 0,
+          className: highlight,
+          data: {
+            ...e.data!,
+            route: layout?.routes[e.id],
+            labelPos: layout?.labels[e.id],
+            useElk: !!layout && !moved.has(e.source) && !moved.has(e.target),
+            highlight,
+          },
+        }
+      }),
+    [graph, layout, moved, hovered],
   )
 
   const onNodesChange = useCallback((changes: NodeChange<GraphNode>[]) => {
@@ -144,6 +152,8 @@ function SchematicInner({ analysis, onOpen }: Props) {
       onNodesChange={onNodesChange}
       onNodeDragStop={onNodeDragStop}
       onNodeDoubleClick={onNodeDoubleClick}
+      onEdgeMouseEnter={(_, e) => setHovered(e.id)}
+      onEdgeMouseLeave={() => setHovered(null)}
       nodesConnectable={false}
       zoomOnDoubleClick={false}
       minZoom={0.05}

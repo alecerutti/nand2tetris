@@ -98,7 +98,7 @@ export function WireEdge(props: EdgeProps<GraphEdge>) {
       <BaseEdge id={id} path={path} className={`wire ${data?.bus ? 'bus' : ''}`} interactionWidth={12} />
       {data?.label && (
         <EdgeLabelRenderer>
-          <div className={`wire-label ${selected ? 'selected' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${label.x}px, ${label.y}px)` }}>
+          <div className={`wire-label ${selected || data.highlight === 'on' ? 'selected' : ''} ${data.highlight === 'off' ? 'dim' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${label.x}px, ${label.y}px)` }}>
             {data.label}
           </div>
         </EdgeLabelRenderer>
