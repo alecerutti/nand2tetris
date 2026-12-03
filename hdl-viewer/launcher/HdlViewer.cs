@@ -3,7 +3,8 @@
 //  1. checks Node.js (offers to install it with winget if missing or too old);
 //  2. runs "npm install" when the dependencies are missing or package*.json changed;
 //  3. starts the Vite server in the background (no console window) and opens the browser;
-//  4. stays in the notification area: open the page again, change folder, quit.
+//  4. stays in the notification area: open the page again, change folder, quit;
+//  5. reruns "npm install" (restarting the server) if package*.json change while it runs, e.g. after a git pull.
 //
 // Written in C# 5 so it compiles with the csc.exe that ships with Windows (see build.ps1).
 
@@ -73,6 +74,9 @@ sealed class Launcher
     NotifyIcon tray;
     Control ui; // used to get back on the UI thread
     bool quitting;
+    FileSystemWatcher depsWatcher;
+    System.Windows.Forms.Timer depsTimer;
+    bool updatingDeps;
 
     public Launcher(string[] args)
     {
@@ -104,6 +108,7 @@ sealed class Launcher
         CreateTray();
         tray.ShowBalloonTip(4000, Program.AppName,
             "Running on http://localhost:" + server.Port + "\nRight-click this icon to change folder or quit.", ToolTipIcon.Info);
+        WatchDependencies();
         Application.Run();
         return 0;
     }
@@ -194,12 +199,20 @@ sealed class Launcher
             return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()))).Replace("-", "");
     }
 
+    bool DependenciesCurrent()
+    {
+        return File.Exists(Path.Combine(appDir, "node_modules", "vite", "bin", "vite.js"))
+            && File.Exists(StampFile)
+            && File.ReadAllText(StampFile).Trim() == DependencyHash();
+    }
+
     bool EnsureDependencies()
     {
-        bool present = File.Exists(Path.Combine(appDir, "node_modules", "vite", "bin", "vite.js"));
-        bool current = File.Exists(StampFile) && File.ReadAllText(StampFile).Trim() == DependencyHash();
-        if (present && current) return true;
+        return DependenciesCurrent() || InstallDependencies();
+    }
 
+    bool InstallDependencies()
+    {
         string npm = Path.Combine(Path.GetDirectoryName(nodeExe), "npm.cmd");
         if (!File.Exists(npm)) npm = Util.FindOnPath("npm.cmd") ?? "npm.cmd";
 
@@ -213,6 +226,56 @@ sealed class Launcher
         }
         File.WriteAllText(StampFile, DependencyHash()); // after install: npm may rewrite package-lock.json
         return true;
+    }
+
+    // A "git pull" while the launcher runs can add packages: Vite reloads the new code
+    // by itself but not the new packages, so the page breaks ("Failed to resolve import").
+    // Watch package*.json and, when their hash changes, stop the server, run npm install
+    // (Vite keeps files such as esbuild.exe locked) and start it again.
+    void WatchDependencies()
+    {
+        depsTimer = new System.Windows.Forms.Timer();
+        depsTimer.Interval = 2000; // let git/npm finish writing both files
+        depsTimer.Tick += delegate { depsTimer.Stop(); OnDependenciesChanged(); };
+
+        depsWatcher = new FileSystemWatcher(appDir, "package*.json");
+        depsWatcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size;
+        depsWatcher.Changed += delegate { PokeDepsTimer(); };
+        depsWatcher.Created += delegate { PokeDepsTimer(); };
+        depsWatcher.Renamed += delegate { PokeDepsTimer(); };
+        depsWatcher.EnableRaisingEvents = true;
+    }
+
+    // Called on the watcher's thread: (re)start the timer on the UI thread.
+    void PokeDepsTimer()
+    {
+        if (quitting) return;
+        ui.BeginInvoke((MethodInvoker)delegate
+        {
+            depsTimer.Stop();
+            depsTimer.Start();
+        });
+    }
+
+    void OnDependenciesChanged()
+    {
+        if (quitting || updatingDeps || server == null) return;
+        bool current;
+        try { current = DependenciesCurrent(); }
+        catch (IOException) { depsTimer.Start(); return; } // still being written: try again later
+        if (current) return;
+
+        updatingDeps = true;
+        try
+        {
+            tray.ShowBalloonTip(3000, Program.AppName, "package.json changed: updating the dependencies…", ToolTipIcon.Info);
+            if (RestartServer(server.Root, InstallDependencies))
+                tray.ShowBalloonTip(3000, Program.AppName, "Dependencies updated. The page reloads by itself.", ToolTipIcon.Info);
+        }
+        finally
+        {
+            updatingDeps = false;
+        }
     }
 
     // ---------- server ----------
@@ -248,18 +311,26 @@ sealed class Launcher
     {
         string root = AskRoot(server.Root);
         if (root == null || string.Equals(root, server.Root, StringComparison.OrdinalIgnoreCase)) return;
+        if (RestartServer(root, null))
+            tray.ShowBalloonTip(3000, Program.AppName, "Now showing " + root, ToolTipIcon.Info);
+    }
 
+    /// Stops the server, runs whileStopped (if given) and starts the server again on
+    /// the same port when it is free. On failure it quits the launcher and returns false.
+    bool RestartServer(string root, Func<bool> whileStopped)
+    {
         int port = server.Port;
         Server old = server;
-        server = null;
+        server = null; // so that OnServerExited ignores this stop
         old.Stop();
+        if (whileStopped != null && !whileStopped()) { Quit(); return false; }
         Util.WaitPortFree(port, TimeSpan.FromSeconds(5));
         server = StartServer(root, Util.IsPortInUse(port) ? Util.FreePort(FirstPort) : port);
-        if (server == null) { Quit(); return; }
+        if (server == null) { Quit(); return false; }
         UpdateTrayText();
         // An open tab reconnects and reloads by itself; open one if the port changed.
         if (server.Port != port) Util.OpenBrowser(server.Port);
-        tray.ShowBalloonTip(3000, Program.AppName, "Now showing " + root, ToolTipIcon.Info);
+        return true;
     }
 
     // ---------- tray ----------
@@ -294,6 +365,8 @@ sealed class Launcher
     void Quit()
     {
         quitting = true;
+        if (depsWatcher != null) depsWatcher.Dispose();
+        if (depsTimer != null) depsTimer.Stop();
         if (tray != null) tray.Visible = false;
         if (server != null) server.Stop();
         settings.Port = 0;

@@ -35,6 +35,8 @@ HDL Viewer then stays in the **notification area** (the icon next to the clock):
   and *Quit HDL Viewer*. Quitting also stops the server.
 
 Starting the exe again while it is running just reopens the page.
+If `package.json` or `package-lock.json` change while it runs (e.g. after a `git pull` that adds
+a package), it stops the server, runs `npm install` again and restarts it; the open page reloads by itself.
 The folder shown by default is `..\project-submissions`. You can also drop a folder onto
 `HDL-Viewer.exe` to open it. The chosen folder is remembered in
 `%LOCALAPPDATA%\HDL Viewer\settings.txt`, together with the server log.
